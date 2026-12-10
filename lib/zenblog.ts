@@ -115,3 +115,28 @@ export const zenblogApi = {
     },
   },
 };
+
+/**
+ * Zenblog serves only the uploaded originals (often several MB), so blog images are
+ * resized and converted to WebP by wsrv.nl, a free image proxy cached on Cloudflare.
+ * `we` keeps small images at their own size (never enlarged).
+ */
+export function zenblogImage(src: string, width: number, quality = 80): string {
+  return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=${quality}&output=webp&we`;
+}
+
+/**
+ * Points every Zenblog image inside a post's HTML at a resized copy (at most 1600px wide,
+ * enough for the 864px column on high-density screens) and lazy-loads it. A single size
+ * keeps each image at its natural size, as before; a srcset would misreport the size of
+ * images smaller than its widths.
+ */
+export function optimizeContentImages(html: string): string {
+  return html.replace(
+    /<img\s([^>]*?)src="(https:\/\/images\.zenblog\.com\/[^"]+)"/g,
+    (match, attributes: string, src: string) =>
+      src.toLowerCase().endsWith(".gif")
+        ? match
+        : `<img ${attributes}src="${zenblogImage(src, 1600, 85)}" loading="lazy" decoding="async"`,
+  );
+}

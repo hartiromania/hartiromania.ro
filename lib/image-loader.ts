@@ -2,6 +2,8 @@
 
 import type { ImageLoaderProps } from "next/image";
 
+import { zenblogImage } from "@/lib/zenblog";
+
 // Imaginile nu mai trec prin optimizarea Vercel (limitele lunare ale planului gratuit).
 // Pozele din Sanity sunt redimensionate de CDN-ul Sanity, cele de pe blog (Zenblog nu le
 // redimensionează) de wsrv.nl, un proxy gratuit de imagini; fișierele din `public/` sunt
@@ -12,7 +14,7 @@ export default function imageLoader({ src, width, quality }: ImageLoaderProps) {
     return `${src}?w=${width}&q=${q}&auto=format&fit=max`;
   }
   if (src.startsWith("https://images.zenblog.com/")) {
-    return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${width}&q=${q}&output=webp`;
+    return zenblogImage(src, width, q);
   }
   return src;
 }
