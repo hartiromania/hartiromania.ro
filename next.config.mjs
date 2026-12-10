@@ -3,34 +3,13 @@ const nextConfig = {
   // Lint-ul rulează separat (`pnpm lint`, și în CI). Erorile TypeScript opresc
   // build-ul, ca să nu ajungă cod stricat în producție.
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Next 16 acceptă doar calitățile listate aici (implicit doar 75); o valoare
-    // nelistată e rotunjită la cea mai apropiată. Acestea sunt cele folosite în cod.
+    // Fără optimizarea Vercel: pozele Sanity sunt redimensionate de CDN-ul Sanity,
+    // restul se servesc direct (vezi lib/image-loader.ts).
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
     qualities: [75, 80, 85, 90, 95],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
-    contentDispositionType: "attachment",
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "www.zenblog.com",
-      },
-      {
-        protocol: "https",
-        hostname: "zenblog.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.zenblog.com",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-      },
-    ],
   },
 };
 
