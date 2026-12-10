@@ -174,7 +174,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           {(() => {
             const html = post.html_content;
             const proseClass =
-              "prose prose-lg max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-a:text-primary prose-a:underline prose-strong:text-foreground prose-img:rounded-xl prose-p:text-justify";
+              "prose prose-lg max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-a:text-primary prose-a:underline prose-strong:text-foreground prose-img:rounded-xl prose-p:text-justify wrap-break-word [&_p]:max-w-none";
 
             const MIN_LENGTH_FOR_MID_CTA = 1500;
             const halfLength = html.length / 2;
