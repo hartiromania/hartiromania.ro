@@ -167,15 +167,8 @@
     text-wrap: balance;
   }
 
-  /* Textul justificat: rânduri de cel mult ~75 de caractere (lizibilitate) și despărțire
-     în silabe după regulile limbii române (lang="ro"), ca să nu apară goluri mari între
-     cuvinte. */
-  p.text-justify,
-  .text-justify p {
-    max-width: 62ch;
-    margin-inline: auto;
-  }
-
+  /* Textul justificat: despărțire în silabe după regulile limbii române (lang="ro"), ca să
+     nu apară goluri mari între cuvinte. */
   .text-justify {
     hyphens: auto;
   }
