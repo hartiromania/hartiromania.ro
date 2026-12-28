@@ -1,5 +1,7 @@
 import { defineType, defineArrayMember, defineField } from "sanity";
 
+import { StoryInput } from "../../components/story-input";
+
 // „Povestea hărții" — editor vizual (ca-ntr-un Word) cu paragrafe, subtitluri și linkuri.
 // Stilurile de aici sunt redate pe site cu EXACT aceleași clase ca înainte
 // (vezi lib/sanity/portable-text-to-html.ts), deci fidelitate 100% la design.
@@ -7,6 +9,8 @@ export const storyContent = defineType({
   name: "storyContent",
   title: "Conținut",
   type: "array",
+  // La lipire, subtitlurile se marchează singure.
+  components: { input: StoryInput },
   of: [
     defineArrayMember({
       type: "block",
