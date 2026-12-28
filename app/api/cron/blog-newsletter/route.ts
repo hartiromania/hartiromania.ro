@@ -8,6 +8,7 @@ import {
   buildBlogNewsletterSubject,
 } from "@/lib/blog-newsletter-template";
 import { fetchActiveSubscribers } from "@/lib/mailerlite-subscribers";
+import { isCronRequest } from "@/lib/cron-auth";
 import { buildUnsubscribeUrl } from "@/lib/unsubscribe-token";
 
 /**
@@ -29,7 +30,6 @@ import { buildUnsubscribeUrl } from "@/lib/unsubscribe-token";
  *   ?dry=true       → execută tot logic-ul DAR nu trimite emailuri
  *   ?bootstrap=true → permite trimiterea la primul run (când KV-ul e gol)
  *   ?preview=true   → returnează HTML-ul direct în browser (cu link dummy)
- *   ?secret=...     → fallback la Authorization header (pentru Preview deploys)
  *
  * Cheia din KV:
  *   `blog-newsletter:last-sent-slug` — slug-ul ultimului articol pentru care
@@ -47,40 +47,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // secunde
 
 export async function GET(request: NextRequest) {
-  // === Auth ===
-  // Accept două forme de autentificare:
-  //   1. Header `Authorization: Bearer ${CRON_SECRET}` — folosit de Vercel Cron pe Production
-  //   2. Query param `?secret=${CRON_SECRET}` — fallback pentru testare manuală pe Preview
-  //      (Vercel Deployment Protection poate intercepta Authorization header, dar nu și query params)
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    return NextResponse.json(
-      { ok: false, error: "CRON_SECRET nu e configurat în env vars." },
-      { status: 500 },
-    );
-  }
-  const headerOk = authHeader === `Bearer ${cronSecret}`;
-  const queryOk = querySecret === cronSecret;
-  if (!headerOk && !queryOk) {
-    const fingerprint = (s: string | null | undefined) =>
-      s ? `${s.slice(0, 4)}...${s.slice(-4)} (len=${s.length})` : "null";
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Unauthorized",
-        debug: {
-          message: "Nici headerul Authorization, nici query param ?secret nu au valoarea corectă.",
-          received_authorization_header: authHeader
-            ? fingerprint(authHeader.replace(/^Bearer\s+/, ""))
-            : "missing",
-          received_query_secret: querySecret ? fingerprint(querySecret) : "missing",
-          expected_secret_fingerprint: fingerprint(cronSecret),
-        },
-      },
-      { status: 401 },
-    );
+  if (!isCronRequest(request.headers.get("authorization"))) {
+    return NextResponse.json({ ok: false }, { status: 401 });
   }
 
   // === Config env ===

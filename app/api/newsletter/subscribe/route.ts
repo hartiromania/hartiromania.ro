@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { overLimit } from "@/lib/contact/checks";
+import { visitorOf } from "@/lib/request-info";
+
 const MAILERLITE_API_BASE = "https://connect.mailerlite.com/api";
 const MAILERLITE_API_URL = `${MAILERLITE_API_BASE}/subscribers`;
 
@@ -63,6 +66,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Stops a bot from signing up strangers in bulk or testing who is subscribed.
+    const { ip } = visitorOf(request.headers);
+    if (ip && (await overLimit(`newsletter:rate:${ip}`, 5, 600))) {
+      return NextResponse.json(
+        { error: "Prea multe încercări. Te rugăm să încerci din nou peste câteva minute." },
+        { status: 429 },
+      );
+    }
+
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Cerere invalidă." }, { status: 400 });
@@ -70,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    const source = typeof body.source === "string" ? body.source.trim() : "unknown";
+    const source = typeof body.source === "string" ? body.source.trim().slice(0, 50) : "unknown";
 
     if (!email || !EMAIL_REGEX.test(email)) {
       return NextResponse.json({ error: "Adresa de email nu pare validă." }, { status: 400 });
