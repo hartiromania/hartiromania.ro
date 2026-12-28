@@ -1,4 +1,9 @@
-import { toHTML, type PortableTextHtmlComponents } from "@portabletext/to-html";
+import {
+  escapeHTML,
+  toHTML,
+  uriLooksSafe,
+  type PortableTextHtmlComponents,
+} from "@portabletext/to-html";
 
 // Redă „Povestea" (Portable Text din Sanity) ca HTML cu EXACT aceleași clase
 // Tailwind ca în conținutul vechi, ca să arate identic în secțiunea cu
@@ -13,10 +18,12 @@ const components: Partial<PortableTextHtmlComponents> = {
   },
   marks: {
     link: ({ children, value }) => {
-      const href: string = (value as { href?: string })?.href || "#";
+      const raw = (value as { href?: string })?.href || "#";
+      // A `javascript:` address never reaches the page, whatever is saved in the CMS.
+      const href = uriLooksSafe(raw) ? raw : "#";
       const isExternal = /^https?:\/\//i.test(href);
       const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return `<a class="text-accent-orange underline" href="${href}"${attrs}>${children}</a>`;
+      return `<a class="text-accent-orange underline" href="${escapeHTML(href)}"${attrs}>${children}</a>`;
     },
   },
 };

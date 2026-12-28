@@ -1,5 +1,24 @@
+// Antetele de securitate ale site-ului public. Adminul are propriile antete, mai stricte,
+// în proxy.ts.
+const SECURITY_HEADERS = {
+  "Content-Security-Policy":
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  headers: async () => [
+    {
+      source: "/:path*",
+      missing: [{ type: "host", value: "admin\\..*" }],
+      headers: Object.entries(SECURITY_HEADERS).map(([key, value]) => ({ key, value })),
+    },
+  ],
   // Lint-ul rulează separat (`pnpm lint`, și în CI). Erorile TypeScript opresc
   // build-ul, ca să nu ajungă cod stricat în producție.
   images: {

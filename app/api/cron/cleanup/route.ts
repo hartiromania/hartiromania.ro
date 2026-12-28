@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { lt, sql } from "drizzle-orm";
 
+import { isCronRequest } from "@/lib/cron-auth";
 import { db, schema } from "@/lib/db";
 
 // Deletes what the privacy policy says we keep only for a while. Runs daily (vercel.json);
@@ -8,8 +9,7 @@ import { db, schema } from "@/lib/db";
 const RETENTION = sql`now() - interval '3 years'`;
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!isCronRequest(request.headers.get("authorization"))) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 

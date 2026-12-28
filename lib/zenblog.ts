@@ -97,7 +97,7 @@ export const zenblogApi = {
         return { data: null };
       }
 
-      const url = `${API_BASE}/blogs/${BLOG_ID}/posts/${options.slug}`;
+      const url = `${API_BASE}/blogs/${BLOG_ID}/posts/${encodeURIComponent(options.slug)}`;
 
       const response = await fetch(url, {
         headers: {
