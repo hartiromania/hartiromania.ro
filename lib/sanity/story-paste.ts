@@ -93,3 +93,32 @@ export function linesToBlocks(input: PasteLine[], newKey: () => string) {
     };
   });
 }
+
+export interface PasteReport {
+  subtitles: string[];
+  /** Rows left as text that could still be subtitles, with the subtitle they sit under. */
+  doubtful: { text: string; under?: string }[];
+}
+
+const DOUBTFUL_LONG = 160;
+
+/** What the paste did, so the editor can say what was marked and what is worth a look. */
+export function reportOf(blocks: ReturnType<typeof linesToBlocks>): PasteReport {
+  const report: PasteReport = { subtitles: [], doubtful: [] };
+  blocks.forEach((block, index) => {
+    const text = block.children.map((child) => child.text).join("");
+    if (block.style === "subtitlu") {
+      report.subtitles.push(text);
+      return;
+    }
+    const isLink = block.markDefs.length > 0 && block.children.every((child) => child.marks.length);
+    if (block.listItem || isLink || index === blocks.length - 1 || text.endsWith(":")) return;
+    const bold = block.children.every((child) => child.marks.includes("strong"));
+    const short = text.length <= SUBTITLE_MAX;
+    const openEnded = text.length <= DOUBTFUL_LONG && !SENTENCE_END.test(text);
+    if (short || openEnded || (bold && text.length <= DOUBTFUL_LONG)) {
+      report.doubtful.push({ text, under: report.subtitles.at(-1) });
+    }
+  });
+  return report;
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { linesToBlocks, plainTextToLines } from "./story-paste.ts";
+import { linesToBlocks, plainTextToLines, reportOf } from "./story-paste.ts";
 
 const styles = (text: string) => {
   let key = 0;
@@ -67,4 +67,15 @@ test("numbered titles are subtitles, numbered runs are lists", () => {
     ["subtitlu", "normal", "subtitlu", "normal"],
   );
   assert.deepEqual(styles("Pașii sunt:\n1. Primul\n2. Al doilea"), ["normal", "number", "number"]);
+});
+
+test("reports what was marked and which rows to check, with their place", () => {
+  const blocks = linesToBlocks(
+    plainTextToLines("Grădina cu zid\nCele patru râuri.\nParagraful spune:\n* punct\nFinal."),
+    () => "k",
+  );
+  assert.deepEqual(reportOf(blocks), {
+    subtitles: ["Grădina cu zid"],
+    doubtful: [{ text: "Cele patru râuri.", under: "Grădina cu zid" }],
+  });
 });
