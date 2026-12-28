@@ -1,0 +1,88 @@
+// Turns text pasted into „Povestea" into Portable Text and marks the subtitles by itself.
+// Pure logic, no DOM: reading the clipboard happens in sanity/components/story-input.tsx.
+
+export interface PasteSpan {
+  text: string;
+  strong?: boolean;
+  em?: boolean;
+  href?: string;
+}
+
+export interface PasteLine {
+  spans: PasteSpan[];
+  list?: "bullet" | "number";
+  /** The source marked it as a heading (h1–h6). */
+  heading?: boolean;
+}
+
+const SUBTITLE_MAX = 100;
+// A sentence or an enumeration ends like this, even inside closing quotes or brackets.
+const SENTENCE_END = /[.!;:,…]["”»’')\]]*$/;
+
+const lineText = (line: PasteLine) => line.spans.map((span) => span.text).join("");
+
+/** A short line without a final full stop, with content below it, reads as a subtitle. */
+function isSubtitle(line: PasteLine, next: PasteLine | undefined): boolean {
+  if (line.list) return false;
+  if (line.heading) return true;
+  const text = lineText(line);
+  return (
+    next !== undefined &&
+    text.length <= SUBTITLE_MAX &&
+    /^["„«(]?[\p{Lu}\d]/u.test(text) &&
+    !SENTENCE_END.test(text)
+  );
+}
+
+export function plainTextToLines(text: string): PasteLine[] {
+  return text.split(/\r?\n/).map((raw) => {
+    const bullet = raw.match(/^\s*[*•–-]\s+(.*)$/);
+    const number = raw.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (bullet) return { spans: [{ text: bullet[1] }], list: "bullet" };
+    if (number) return { spans: [{ text: number[1] }], list: "number" };
+    return { spans: [{ text: raw }] };
+  });
+}
+
+/** Collapses whitespace across the spans of a line and drops the empty ones. */
+function tidy(line: PasteLine): PasteLine {
+  const spans: PasteSpan[] = [];
+  for (const span of line.spans) {
+    let text = span.text.replace(/\s+/g, " ");
+    const previous = spans.at(-1);
+    if (!previous || previous.text.endsWith(" ")) text = text.trimStart();
+    if (text) spans.push({ ...span, text });
+  }
+  const last = spans.at(-1);
+  if (last) last.text = last.text.trimEnd();
+  return { ...line, spans: spans.filter((span) => span.text) };
+}
+
+export function linesToBlocks(input: PasteLine[], newKey: () => string) {
+  const lines = input.map(tidy).filter((line) => line.spans.length > 0);
+
+  return lines.map((line, index) => {
+    const subtitle = isSubtitle(line, lines[index + 1]);
+    const markDefs: { _key: string; _type: "link"; href: string }[] = [];
+    const children = line.spans.map((span) => {
+      const marks: string[] = [];
+      // The subtitle style is already bold.
+      if (span.strong && !subtitle) marks.push("strong");
+      if (span.em) marks.push("em");
+      if (span.href) {
+        const _key = newKey();
+        markDefs.push({ _key, _type: "link", href: span.href });
+        marks.push(_key);
+      }
+      return { _key: newKey(), _type: "span", text: span.text, marks };
+    });
+    return {
+      _key: newKey(),
+      _type: "block",
+      style: subtitle ? "subtitlu" : "normal",
+      ...(line.list && { listItem: line.list, level: 1 }),
+      markDefs,
+      children,
+    };
+  });
+}
