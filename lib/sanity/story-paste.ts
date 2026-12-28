@@ -25,22 +25,29 @@ const lineText = (line: PasteLine) => line.spans.map((span) => span.text).join("
 function isSubtitle(line: PasteLine, next: PasteLine | undefined): boolean {
   if (line.list) return false;
   if (line.heading) return true;
+  // „Citiți aici” and the like: a link on its own row, not a subtitle.
+  if (line.spans.every((span) => span.href || !span.text.trim())) return false;
   const text = lineText(line);
   return (
     next !== undefined &&
     text.length <= SUBTITLE_MAX &&
-    /^["„«(]?[\p{Lu}\d]/u.test(text) &&
+    /^(?:["„“«(]|,,)?[\p{Lu}\d]/u.test(text) &&
     !SENTENCE_END.test(text)
   );
 }
 
+const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
+
 export function plainTextToLines(text: string): PasteLine[] {
-  return text.split(/\r?\n/).map((raw) => {
-    const bullet = raw.match(/^\s*[*•–-]\s+(.*)$/);
-    const number = raw.match(/^\s*\d+[.)]\s+(.*)$/);
+  const rows = text.split(/\r?\n/).filter((row) => row.trim());
+  return rows.map((row, index) => {
+    const bullet = row.match(/^\s*[*•–-]\s+(.*)$/);
     if (bullet) return { spans: [{ text: bullet[1] }], list: "bullet" };
-    if (number) return { spans: [{ text: number[1] }], list: "number" };
-    return { spans: [{ text: raw }] };
+    const number = row.match(NUMBERED);
+    // Numbered rows in a run are a list; one with a paragraph around it is a numbered subtitle.
+    const inRun = [rows[index - 1], rows[index + 1]].some((near) => near && NUMBERED.test(near));
+    if (number && inRun) return { spans: [{ text: number[1] }], list: "number" };
+    return { spans: [{ text: row }] };
   });
 }
 

@@ -52,3 +52,19 @@ test("keeps bold and links in paragraphs, drops bold in subtitles", () => {
   assert.deepEqual(body.children[1].marks, ["strong", "k"]);
   assert.equal(body.markDefs[0].href, "https://x.ro");
 });
+
+test("a link on its own row is not a subtitle", () => {
+  const [link] = linesToBlocks(
+    [{ spans: [{ text: "Citiți aici", href: "https://x.ro" }] }, { spans: [{ text: "Text." }] }],
+    () => "k",
+  );
+  assert.equal(link.style, "normal");
+});
+
+test("numbered titles are subtitles, numbered runs are lists", () => {
+  assert.deepEqual(
+    styles("7. Harta Moldovei\nHarta arată Moldova.\n\n8. Țările Române\nAlt text."),
+    ["subtitlu", "normal", "subtitlu", "normal"],
+  );
+  assert.deepEqual(styles("Pașii sunt:\n1. Primul\n2. Al doilea"), ["normal", "number", "number"]);
+});
