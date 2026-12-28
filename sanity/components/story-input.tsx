@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { InputProps, OnPasteFn, PortableTextInputProps } from "sanity";
+import { useCallback, useState } from "react";
+import type { BlockStyleProps, InputProps, OnPasteFn, PortableTextInputProps } from "sanity";
 
 import {
   linesToBlocks,
@@ -78,7 +78,7 @@ function PasteSummary({ report, onClose }: { report: PasteReport; onClose: () =>
     <div
       role="status"
       style={{
-        marginTop: 12,
+        marginBottom: 12,
         padding: "12px 16px",
         border: "1px solid var(--card-border-color, currentColor)",
         borderLeft: `4px solid ${clean ? "#2e9e5b" : "#d98e04"}`,
@@ -141,22 +141,29 @@ function PasteSummary({ report, onClose }: { report: PasteReport; onClose: () =>
   );
 }
 
+/** Without this the editor draws a subtitle exactly like a paragraph. */
+export function SubtitleStyle({ children }: Pick<BlockStyleProps, "children">) {
+  return <span style={{ fontSize: "1.35em", fontWeight: 700, lineHeight: 1.3 }}>{children}</span>;
+}
+
 export function StoryInput(props: InputProps) {
   // The schema types an array input loosely; „Povestea" only holds blocks.
   const input = props as PortableTextInputProps;
   const [report, setReport] = useState<PasteReport | null>(null);
 
-  const onPaste: OnPasteFn = ({ event }) => {
+  // Must stay the same function between renders: a new one re-renders the text while
+  // the mouse is down and sends the cursor back to where it was.
+  const onPaste = useCallback<OnPasteFn>(({ event }) => {
     const blocks = readPaste(event);
     if (!blocks) return undefined;
     setReport(reportOf(blocks));
     return { insert: blocks };
-  };
+  }, []);
 
   return (
     <>
-      {input.renderDefault({ ...input, onPaste })}
       {report && <PasteSummary report={report} onClose={() => setReport(null)} />}
+      {input.renderDefault({ ...input, onPaste })}
     </>
   );
 }
