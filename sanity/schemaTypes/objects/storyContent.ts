@@ -1,6 +1,6 @@
 import { defineType, defineArrayMember, defineField } from "sanity";
 
-import { StoryInput } from "../../components/story-input";
+import { StoryInput, SubtitleStyle } from "../../components/story-input";
 
 // „Povestea hărții" — editor vizual (ca-ntr-un Word) cu paragrafe, subtitluri și linkuri.
 // Stilurile de aici sunt redate pe site cu EXACT aceleași clase ca înainte
@@ -17,7 +17,7 @@ export const storyContent = defineType({
       // Stiluri de bloc disponibile în editor
       styles: [
         { title: "Paragraf", value: "normal" },
-        { title: "Subtitlu (bold, mare)", value: "subtitlu" },
+        { title: "Subtitlu (bold, mare)", value: "subtitlu", component: SubtitleStyle },
       ],
       lists: [
         { title: "Listă cu puncte", value: "bullet" },
