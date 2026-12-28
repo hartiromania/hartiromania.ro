@@ -2,6 +2,13 @@
 
 Versiunile urmează [Semantic Versioning](https://semver.org/lang/ro/): o funcționalitate nouă (`feat`) crește a doua cifră, o corectură (`fix`) pe a treia. Începând cu 1.8.4, fișierul e actualizat automat de release-please din titlurile PR-urilor.
 
+## [1.13.2](https://github.com/hartiromania/hartiromania.ro/compare/v1.13.1...v1.13.2) (2026-12-28)
+
+
+### Corecturi
+
+* harden request checks and response headers ([#32](https://github.com/hartiromania/hartiromania.ro/issues/32)) ([7d56b01](https://github.com/hartiromania/hartiromania.ro/commit/7d56b01a12ec51a628bb8171da568ebfecee92ab))
+
 ## [1.13.1](https://github.com/hartiromania/hartiromania.ro/compare/v1.13.0...v1.13.1) (2026-12-28)
 
 
