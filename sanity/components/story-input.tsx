@@ -143,7 +143,7 @@ function PasteSummary({ report, onClose }: { report: PasteReport; onClose: () =>
 
 /** Without this the editor draws a subtitle exactly like a paragraph. */
 export function SubtitleStyle({ children }: Pick<BlockStyleProps, "children">) {
-  return <span style={{ fontSize: "1.35em", fontWeight: 700, lineHeight: 1.3 }}>{children}</span>;
+  return <span style={{ fontSize: "1.1em", fontWeight: 700, lineHeight: 1.3 }}>{children}</span>;
 }
 
 export function StoryInput(props: InputProps) {
